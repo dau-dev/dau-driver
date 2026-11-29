@@ -15,14 +15,16 @@ from dau_driver.verify_advertisement import advertisement_mismatches, contract_f
 
 def _lane(core: str = "hash-grouped-scan") -> LaneCapability:
     return LaneCapability(
-        sink=CoreCapability(
-            core=core,
-            module=f"dau_{core.replace('-', '_')}",
-            contract_kind=None,
-            count_port=None,
-            opcodes=(OperationCode.SUM, OperationCode.COUNT),
-            input_types=(LogicalType.INT32,),
-            unit_kind=UnitKind.AGGREGATION,
+        cores=(
+            CoreCapability(
+                core=core,
+                module=f"dau_{core.replace('-', '_')}",
+                contract_kind=None,
+                count_port=None,
+                opcodes=(OperationCode.SUM, OperationCode.COUNT),
+                input_types=(LogicalType.INT32,),
+                unit_kind=UnitKind.AGGREGATION,
+            ),
         )
     )
 
