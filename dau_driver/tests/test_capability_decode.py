@@ -65,8 +65,8 @@ def test_operators_from_contract_uses_per_core_truth_not_expansion() -> None:
     contract = CapabilityContract(
         name="mixed",
         lanes=(
-            LaneCapability(sink=core_capability("record-batch-aggregation")),
-            LaneCapability(sink=core_capability("bitonic-sorter")),
+            LaneCapability(cores=(core_capability("record-batch-aggregation"),)),
+            LaneCapability(cores=(core_capability("bitonic-sorter"),)),
         ),
     )
     operators, host_operators = operators_from_contract(contract)
@@ -75,12 +75,12 @@ def test_operators_from_contract_uses_per_core_truth_not_expansion() -> None:
     assert [operator.opcode for operator in host_operators] == [OperationCode.AVERAGE]
     assert host_operators[0].output_type == LogicalType.FLOAT64
 
-    bar_only = CapabilityContract(name="bar", lanes=(LaneCapability(sink=core_capability("bar-aggregation")),))
+    bar_only = CapabilityContract(name="bar", lanes=(LaneCapability(cores=(core_capability("bar-aggregation"),)),))
     assert operators_from_contract(bar_only) == ((), ())
 
 
 def test_contract_from_manifest_metadata_round_trips() -> None:
-    contract = CapabilityContract(name="record-batch", lanes=(LaneCapability(sink=core_capability("record-batch-aggregation")),))
+    contract = CapabilityContract(name="record-batch", lanes=(LaneCapability(cores=(core_capability("record-batch-aggregation"),)),))
     metadata = {"capability_contract": json.dumps(contract.to_mapping(), sort_keys=True, separators=(",", ":"))}
     assert contract_from_manifest_metadata(metadata) == contract
     assert contract_from_manifest_metadata({}) is None
