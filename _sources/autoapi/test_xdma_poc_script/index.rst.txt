@@ -44,8 +44,6 @@ Module Contents
 .. py:function:: load_poc_module()
 
 .. py:data:: poc
-   :value: None
-
 
 .. py:function:: write_composition_register_image(user_path: pathlib.Path, *, operator_bitmap: int = 30, register_window_offset: int = REGISTER_WINDOW_OFFSET) -> None
 
