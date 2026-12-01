@@ -57,12 +57,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions-ext/python/setup@c7ef9cbf13bc854a8d1422e9f8c6ee7a7ce1b911
+        uses: actions-ext/python/setup@d8fa97566b70553350d6745e8b0a62db2e3c9cae
         with:
           version: ${{ matrix.python.version }}
 
       - name: Setup C++
-        uses: actions-ext/cpp/setup@7de57593fbcba72d513072bfb4b30b5a344aa547
+        uses: actions-ext/cpp/setup@af7848575f1ffbc73c596660554886c97580b4ad
 
       - name: Authenticate git for private dau dependencies
         run: git config --global url."https://x-access-token:${{ secrets.WORKFLOW_TOKEN }}@github.com/dau-dev/".insteadOf "https://github.com/dau-dev/"
@@ -95,7 +95,7 @@ jobs:
         if: matrix.platform.name == 'ubuntu-24.04' && matrix.python.primary
 
       - name: Publish test results
-        uses: EnricoMi/publish-unit-test-result-action@7622c5bf3d112a72ab4fa3951c2aa5723d8ab92d  # v2.25.0
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f  # v2.26.0
         with:
           files: '**/junit.xml'
         if: matrix.platform.name == 'ubuntu-24.04' && matrix.python.primary
@@ -154,13 +154,13 @@ jobs:
         if: matrix.platform.name == 'windows-2025'
 
       - name: Test wheel
-        uses: actions-ext/python/test-wheel@c7ef9cbf13bc854a8d1422e9f8c6ee7a7ce1b911
+        uses: actions-ext/python/test-wheel@d8fa97566b70553350d6745e8b0a62db2e3c9cae
         with:
           module: dau_driver
         if: matrix.target == 'native' && runner.os == 'Linux'
 
       - name: Test source distribution
-        uses: actions-ext/python/test-sdist@c7ef9cbf13bc854a8d1422e9f8c6ee7a7ce1b911
+        uses: actions-ext/python/test-sdist@d8fa97566b70553350d6745e8b0a62db2e3c9cae
         with:
           module: dau_driver
         if: matrix.platform.name == 'ubuntu-24.04'
