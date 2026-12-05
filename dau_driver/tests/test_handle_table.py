@@ -20,9 +20,11 @@ from dau_core.registers import (
     JobControlFlag,
     JobStatusFlag,
     RegisterOffset,
+    SortFaultCode,
+    SortRegisterOffset,
 )
 
-from dau_driver.handle_table import HandleFaultError, HandleTable, HandleTableError
+from dau_driver.handle_table import HandleFaultError, HandleTable, HandleTableError, SortedTable
 from dau_driver.pipeline_execution import PipelineJobError
 from dau_driver.scan_execution import ScanBatch
 from dau_driver.storage import StaleHandleError, StorageAllocator
@@ -104,10 +106,10 @@ class HandleTableTransport(FakeTransport):
         self.registers[int(RegisterOffset.LAST_ERROR)] = int(fault)
 
 
-def _table(tmp_path, transport=None, *, capacity=CAPACITY, tier_bytes=1 << 20):
+def _table(tmp_path, transport=None, *, capacity=CAPACITY, tier_bytes=1 << 20, align=64):
     transport = transport if transport is not None else HandleTableTransport(capacity)
     device = fake_device(tmp_path, transport)
-    allocator = StorageAllocator(tier="ddr-onboard", capacity_bytes=tier_bytes)
+    allocator = StorageAllocator(tier="ddr-onboard", capacity_bytes=tier_bytes, align=align)
     return HandleTable(device, allocator, capacity=capacity), allocator, transport
 
 
@@ -521,3 +523,132 @@ def test_a_resident_scan_whose_rows_run_past_memory_is_refused(tmp_path) -> None
     device = replace(fake_device(tmp_path, FakeTransport()), memory_bytes=4096)
     with pytest.raises(ValueError, match="end past the device's 4096 byte memory"):
         run_resident_scan(device, address=4096 - 64, row_count=3, row_bytes=64, collect=lambda _d: None)
+
+
+class SortTransport(HandleTableTransport):
+    """The sort top's job start: the table and the two regions resolved in
+    turn, the step it stopped on left in SORT_RESULT, and the engine run
+    only when all three answer."""
+
+    BEAT_BYTES = 64
+
+    def __init__(self, *, passes: int = 3, memory_error: bool = False) -> None:
+        super().__init__()
+        self.passes = passes
+        self.memory_error = memory_error
+
+    def _start(self) -> None:
+        length = self.registers.get(int(RegisterOffset.INPUT_LENGTH_LOW), 0)
+        region_length = -(-length // self.BEAT_BYTES) * self.BEAT_BYTES
+        named = (
+            (HandleTableRegisterOffset.JOB_HANDLE_ID, HandleTableRegisterOffset.JOB_HANDLE_GENERATION, length),
+            (SortRegisterOffset.REGION_A_HANDLE_ID, SortRegisterOffset.REGION_A_HANDLE_GENERATION, region_length),
+            (SortRegisterOffset.REGION_B_HANDLE_ID, SortRegisterOffset.REGION_B_HANDLE_GENERATION, region_length),
+        )
+        self.registers[int(RegisterOffset.RESULT_LENGTH_LOW)] = 0
+        for step, (id_offset, generation_offset, needed) in enumerate(named):
+            handle_id = self.registers.get(int(id_offset), 0)
+            entry = self.entries.get(handle_id)
+            fault = None
+            if handle_id >= self.capacity:
+                fault = HandleFaultCode.BAD_ID
+            elif entry is None or entry[2] != self.registers.get(int(generation_offset), 0):
+                fault = HandleFaultCode.STALE
+            elif needed > entry[1]:
+                fault = HandleFaultCode.OUT_OF_BOUNDS
+            if fault is not None:
+                self.registers[int(RegisterOffset.LAST_ERROR)] = int(fault)
+                self.registers[int(SortRegisterOffset.RESULT)] = step << 16
+                return
+        table = self.entries[self.registers[int(HandleTableRegisterOffset.JOB_HANDLE_ID)]]
+        self.runs.append((table[0], length))
+        if self.memory_error:
+            self.registers[int(RegisterOffset.LAST_ERROR)] = int(SortFaultCode.MEMORY)
+            return
+        self.registers[int(RegisterOffset.LAST_ERROR)] = 0
+        self.registers[int(RegisterOffset.RESULT_LENGTH_LOW)] = length
+        # the first pass writes region A and each later one the other region
+        self.registers[int(SortRegisterOffset.RESULT)] = (2 << 16) | (self.passes << 8) | ((self.passes - 1) % 2)
+
+
+def _sort_setup(tmp_path, **transport_kwargs):
+    table, allocator, transport = _table(tmp_path, SortTransport(**transport_kwargs), align=4096)
+    rows = 1000
+    handles = (allocator.allocate(rows * 16), allocator.allocate(rows * 16 + 48), allocator.allocate(rows * 16 + 48))
+    for handle in handles:
+        table.install(handle)
+    return table, allocator, transport, handles, rows
+
+
+@pytest.mark.parametrize(("passes", "region"), [(1, 1), (2, 2), (3, 1)])
+def test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows(tmp_path, passes, region) -> None:
+    table, _, transport, handles, rows = _sort_setup(tmp_path, passes=passes)
+
+    sorted_table = table.run_sort(handles[0], (handles[1], handles[2]), row_count=rows)
+
+    assert sorted_table == SortedTable(region=handles[region], length=rows * 16, passes=passes)
+    assert transport.runs == [(handles[0].base, rows * 16)]
+    assert transport.registers[int(SortRegisterOffset.REGION_A_HANDLE_ID)] == handles[1].id
+    assert transport.registers[int(SortRegisterOffset.REGION_B_HANDLE_GENERATION)] == handles[2].generation
+
+
+@pytest.mark.parametrize("stale", [0, 1, 2])
+def test_a_refused_sort_job_names_the_handle_the_shell_stopped_on(tmp_path, stale) -> None:
+    """Any of the three can be the stale one, and the device says which: a
+    host that only knew the code could not tell a table that was evicted
+    from a region that was handed on."""
+    table, allocator, transport, handles, rows = _sort_setup(tmp_path)
+    allocator.free(handles[stale])
+    table.free(handles[stale])
+
+    with pytest.raises(HandleFaultError) as refused:
+        table.run_sort(handles[0], (handles[1], handles[2]), row_count=rows)
+
+    assert refused.value.code is HandleFaultCode.STALE
+    assert (refused.value.handle_id, refused.value.generation) == (handles[stale].id, handles[stale].generation)
+    assert transport.runs == []
+
+
+def test_a_region_smaller_than_the_table_refuses_the_sort_job(tmp_path) -> None:
+    table, allocator, transport, handles, rows = _sort_setup(tmp_path)
+    small = allocator.allocate(rows * 16 - 64)
+    table.install(small)
+
+    with pytest.raises(HandleFaultError) as refused:
+        table.run_sort(handles[0], (handles[1], small), row_count=rows)
+
+    assert refused.value.code is HandleFaultCode.OUT_OF_BOUNDS and refused.value.handle_id == small.id
+    assert transport.runs == []
+
+
+def test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal(tmp_path) -> None:
+    table, _, transport, handles, rows = _sort_setup(tmp_path, memory_error=True)
+
+    with pytest.raises(PipelineJobError) as failed:
+        table.run_sort(handles[0], (handles[1], handles[2]), row_count=rows)
+
+    assert not isinstance(failed.value, HandleFaultError)
+    assert failed.value.last_error == int(SortFaultCode.MEMORY)
+    assert len(transport.runs) == 1
+
+
+def test_a_sort_job_needs_three_slots_and_a_row(tmp_path) -> None:
+    table, _, _, handles, rows = _sort_setup(tmp_path)
+
+    with pytest.raises(ValueError, match="three slots"):
+        table.run_sort(handles[0], (handles[1], handles[1]), row_count=rows)
+    with pytest.raises(ValueError, match="row_count"):
+        table.run_sort(handles[0], (handles[1], handles[2]), row_count=0)
+
+
+def test_a_sort_job_refuses_a_region_off_the_4_kib_grid(tmp_path) -> None:
+    """The engine lays its bursts out from each base. A base on the 64-byte
+    DMA grid only would let one cross a 4 KiB boundary on the memory bus."""
+    table, allocator, transport = _table(tmp_path, SortTransport())
+    handles = (allocator.allocate(1024), allocator.allocate(1024), allocator.allocate(1024))
+    for handle in handles:
+        table.install(handle)
+
+    with pytest.raises(HandleTableError, match="4 KiB"):
+        table.run_sort(handles[0], (handles[1], handles[2]), row_count=64)
+    assert transport.runs == []
