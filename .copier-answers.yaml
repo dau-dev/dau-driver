@@ -13,4 +13,4 @@ project_description: PCIe driver for dau projects
 project_name: dau-driver
 python_version_primary: '3.12'
 team: the dau-driver authors
-use_abi3: false
+use_abi3: true
