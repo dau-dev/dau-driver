@@ -89,7 +89,7 @@ search = 'version = "{current_version}"'
 replace = 'version = "{new_version}"'
 
 [tool.cibuildwheel]
-build = "cp312-* cp313-*"
+build = "cp312-* cp313-* cp314-*"
 test-command = "pytest -vvv {project}/dau_driver/tests"
 test-extras = "develop"
 
@@ -138,9 +138,20 @@ src = "/"
 
 [tool.hatch.build.hooks.hatch-cpp]
 verbose = true
+<<<<<<< before updating
 libraries = [
     {name = "dau_driver/extension", sources = ["cpp/dau-driver/extension.cpp"], include-dirs = ["cpp"], binding="nanobind", py-limited-api="cp312"}
 ]
+=======
+
+[[tool.hatch.build.hooks.hatch-cpp.libraries]]
+name = "dau_driver/extension"
+binding = "pybind11"
+
+sources = ["cpp/dau-driver/extension.cpp"]
+include-dirs = ["cpp"]
+
+>>>>>>> after updating
 
 [tool.hatch.build.targets.sdist]
 exclude = ["*.dll", "*.dylib", "*.so", "*.pyd"]
