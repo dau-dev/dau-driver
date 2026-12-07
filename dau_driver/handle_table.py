@@ -29,14 +29,18 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from typing import Any
 
+from dau_core.records import QUAD_ROW_BYTES
 from dau_core.registers import (
     HandleFaultCode,
     HandleTableControlFlag,
     HandleTableRegisterOffset,
     JobControlFlag,
     RegisterOffset,
+    SortRegisterOffset,
+    sort_result,
 )
 
 from .device import JobDevice, write_address
@@ -45,7 +49,7 @@ from .pipeline_execution import PipelineJobError, _wait_for_job_done
 from .scan_execution import ScanBatch
 from .storage import StorageAllocator, StorageHandle
 
-__all__ = ["HandleFaultError", "HandleTable", "HandleTableError"]
+__all__ = ["HandleFaultError", "HandleTable", "HandleTableError", "SortedTable"]
 
 
 def _yielding(seconds: float | None) -> Callable[[], None] | None:
@@ -90,6 +94,21 @@ _FAULT_REASONS = {
     int(HandleFaultCode.STALE): "the slot is freed or live at another generation -- that region belongs to someone else now",
     int(HandleFaultCode.OUT_OF_BOUNDS): "the job asks for more bytes than the grant",
 }
+
+
+# where a sort job's table and regions must start: the sort engine lays its
+# read and write bursts out from each base
+_SORT_REGION_ALIGNMENT = 4096
+
+
+@dataclass(frozen=True)
+class SortedTable:
+    """A finished sort job: the region that holds the sorted rows, their
+    bytes, and the passes the job took over the table."""
+
+    region: StorageHandle
+    length: int
+    passes: int
 
 
 class HandleTable:
@@ -315,6 +334,62 @@ class HandleTable:
                     progress(index + 1)
                 index += 1
         return results
+
+    def run_sort(
+        self,
+        table: StorageHandle,
+        regions: tuple[StorageHandle, StorageHandle],
+        *,
+        row_count: int,
+        timeout_seconds: float = 60.0,
+        poll_yield_seconds: float | None = None,
+    ) -> SortedTable:
+        """Sort the ``row_count`` 16-byte rows resident in ``table`` on a
+        sort design, ascending by their first field, and say where they are.
+
+        A sort job names three installed handles: the table, which it only
+        reads, and two ``regions`` its passes write in turn, each granted at
+        least the table's bytes rounded up to a beat. All three start on a
+        4 KiB boundary (allocate them from a ``StorageAllocator`` with
+        ``align=4096``): the engine's bursts are laid out from each base, and
+        one that crossed a 4 KiB boundary would break the memory bus's rules.
+        The rows end in one of the two regions; which one depends on the
+        passes the table takes, so the answer names it. Read them from that
+        region's grant.
+
+        Raises :class:`HandleFaultError` naming the handle the shell refused.
+        The job did not run: nothing was read and neither region was written.
+        """
+        region_a, region_b = regions
+        if len({table.id, region_a.id, region_b.id}) != 3:
+            raise ValueError(f"a sort job names three slots; got table {table.id} and regions {region_a.id}, {region_b.id}")
+        if row_count <= 0:
+            raise ValueError(f"row_count must be positive, got {row_count}")
+        for handle in (table, region_a, region_b):
+            if handle.base % _SORT_REGION_ALIGNMENT:
+                raise HandleTableError(f"handle {handle.id} is based at 0x{handle.base:X}; a sort job's table and regions start on 4 KiB boundaries")
+        length = row_count * QUAD_ROW_BYTES
+
+        self.arm(table)
+        self.device.write_register(SortRegisterOffset.REGION_A_HANDLE_ID, region_a.id)
+        self.device.write_register(SortRegisterOffset.REGION_A_HANDLE_GENERATION, region_a.generation)
+        self.device.write_register(SortRegisterOffset.REGION_B_HANDLE_ID, region_b.id)
+        self.device.write_register(SortRegisterOffset.REGION_B_HANDLE_GENERATION, region_b.generation)
+        self.device.write_register(RegisterOffset.INPUT_LENGTH_LOW, length)
+        self.device.write_register(RegisterOffset.JOB_CONTROL, int(JobControlFlag.START))
+        label = "sort job"
+        try:
+            _wait_for_job_done(self.device, timeout_seconds=timeout_seconds, label=label, poll=_yielding(poll_yield_seconds))
+        except PipelineJobError as exc:
+            if exc.last_error in _FAULT_REASONS:
+                refused = (table, region_a, region_b)[sort_result(self.device.read_register(SortRegisterOffset.RESULT)).refused_handle]
+                raise HandleFaultError(exc.last_error, handle_id=refused.id, generation=refused.generation, label=label) from exc
+            raise
+        result = sort_result(self.device.read_register(SortRegisterOffset.RESULT))
+        written = self.device.read_register(RegisterOffset.RESULT_LENGTH_LOW)
+        if written != length:
+            raise PipelineJobError(f"{label} reported {written} bytes of sorted rows for a table of {length}")
+        return SortedTable(region=region_b if result.in_region_b else region_a, length=written, passes=result.passes)
 
     def _check_slot(self, handle_id: int) -> None:
         if not 0 <= handle_id < self.capacity:
