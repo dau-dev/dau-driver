@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dau_driver.handle_table &#8212; dau-driver v0.5.0</title>
+    <title>dau_driver.handle_table &#8212; dau-driver v0.6.0</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../_static/documentation_options.js?v=1dd76d02"></script>
+    <script src="../../_static/documentation_options.js?v=8fa8b3e9"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -453,7 +453,7 @@ window.runMermaid = runMermaid;</script>
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.5.0</span>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.6.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -468,7 +468,7 @@ window.runMermaid = runMermaid;</script>
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.5.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.6.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -858,14 +858,18 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.records</span><span class="w"> </span><span class="kn">import</span> <span class="n">QUAD_ROW_BYTES</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.registers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">HandleFaultCode</span><span class="p">,</span>
     <span class="n">HandleTableControlFlag</span><span class="p">,</span>
     <span class="n">HandleTableRegisterOffset</span><span class="p">,</span>
     <span class="n">JobControlFlag</span><span class="p">,</span>
     <span class="n">RegisterOffset</span><span class="p">,</span>
+    <span class="n">SortRegisterOffset</span><span class="p">,</span>
+    <span class="n">sort_result</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobDevice</span><span class="p">,</span> <span class="n">write_address</span>
@@ -874,7 +878,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.scan_execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScanBatch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">StorageAllocator</span><span class="p">,</span> <span class="n">StorageHandle</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"HandleFaultError"</span><span class="p">,</span> <span class="s2">"HandleTable"</span><span class="p">,</span> <span class="s2">"HandleTableError"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"HandleFaultError"</span><span class="p">,</span> <span class="s2">"HandleTable"</span><span class="p">,</span> <span class="s2">"HandleTableError"</span><span class="p">,</span> <span class="s2">"SortedTable"</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_yielding</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -925,6 +929,24 @@ window.runMermaid = runMermaid;</script>
     <span class="nb">int</span><span class="p">(</span><span class="n">HandleFaultCode</span><span class="o">.</span><span class="n">STALE</span><span class="p">):</span> <span class="s2">"the slot is freed or live at another generation -- that region belongs to someone else now"</span><span class="p">,</span>
     <span class="nb">int</span><span class="p">(</span><span class="n">HandleFaultCode</span><span class="o">.</span><span class="n">OUT_OF_BOUNDS</span><span class="p">):</span> <span class="s2">"the job asks for more bytes than the grant"</span><span class="p">,</span>
 <span class="p">}</span>
+
+
+<span class="c1"># where a sort job's table and regions must start: the sort engine lays its</span>
+<span class="c1"># read and write bursts out from each base</span>
+<span class="n">_SORT_REGION_ALIGNMENT</span> <span class="o">=</span> <span class="mi">4096</span>
+
+
+<div class="viewcode-block" id="SortedTable">
+<a class="viewcode-back" href="../../autoapi/dau_driver/handle_table/index.html#dau_driver.handle_table.SortedTable">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SortedTable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A finished sort job: the region that holds the sorted rows, their</span>
+<span class="sd">    bytes, and the passes the job took over the table."""</span>
+
+    <span class="n">region</span><span class="p">:</span> <span class="n">StorageHandle</span>
+    <span class="n">length</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">passes</span><span class="p">:</span> <span class="nb">int</span></div>
+
 
 
 <div class="viewcode-block" id="HandleTable">
@@ -1166,6 +1188,65 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">progress</span><span class="p">(</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
                 <span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="k">return</span> <span class="n">results</span></div>
+
+
+<div class="viewcode-block" id="HandleTable.run_sort">
+<a class="viewcode-back" href="../../autoapi/dau_driver/handle_table/index.html#dau_driver.handle_table.HandleTable.run_sort">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_sort</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">table</span><span class="p">:</span> <span class="n">StorageHandle</span><span class="p">,</span>
+        <span class="n">regions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">StorageHandle</span><span class="p">,</span> <span class="n">StorageHandle</span><span class="p">],</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">row_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">timeout_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">60.0</span><span class="p">,</span>
+        <span class="n">poll_yield_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SortedTable</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Sort the ``row_count`` 16-byte rows resident in ``table`` on a</span>
+<span class="sd">        sort design, ascending by their first field, and say where they are.</span>
+
+<span class="sd">        A sort job names three installed handles: the table, which it only</span>
+<span class="sd">        reads, and two ``regions`` its passes write in turn, each granted at</span>
+<span class="sd">        least the table's bytes rounded up to a beat. All three start on a</span>
+<span class="sd">        4 KiB boundary (allocate them from a ``StorageAllocator`` with</span>
+<span class="sd">        ``align=4096``): the engine's bursts are laid out from each base, and</span>
+<span class="sd">        one that crossed a 4 KiB boundary would break the memory bus's rules.</span>
+<span class="sd">        The rows end in one of the two regions; which one depends on the</span>
+<span class="sd">        passes the table takes, so the answer names it. Read them from that</span>
+<span class="sd">        region's grant.</span>
+
+<span class="sd">        Raises :class:`HandleFaultError` naming the handle the shell refused.</span>
+<span class="sd">        The job did not run: nothing was read and neither region was written.</span>
+<span class="sd">        """</span>
+        <span class="n">region_a</span><span class="p">,</span> <span class="n">region_b</span> <span class="o">=</span> <span class="n">regions</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">table</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">region_a</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">region_b</span><span class="o">.</span><span class="n">id</span><span class="p">})</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a sort job names three slots; got table </span><span class="si">{</span><span class="n">table</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> and regions </span><span class="si">{</span><span class="n">region_a</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">region_b</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row_count</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"row_count must be positive, got </span><span class="si">{</span><span class="n">row_count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">handle</span> <span class="ow">in</span> <span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">region_a</span><span class="p">,</span> <span class="n">region_b</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">handle</span><span class="o">.</span><span class="n">base</span> <span class="o">%</span> <span class="n">_SORT_REGION_ALIGNMENT</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">HandleTableError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"handle </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> is based at 0x</span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">base</span><span class="si">:</span><span class="s2">X</span><span class="si">}</span><span class="s2">; a sort job's table and regions start on 4 KiB boundaries"</span><span class="p">)</span>
+        <span class="n">length</span> <span class="o">=</span> <span class="n">row_count</span> <span class="o">*</span> <span class="n">QUAD_ROW_BYTES</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">arm</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">REGION_A_HANDLE_ID</span><span class="p">,</span> <span class="n">region_a</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">REGION_A_HANDLE_GENERATION</span><span class="p">,</span> <span class="n">region_a</span><span class="o">.</span><span class="n">generation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">REGION_B_HANDLE_ID</span><span class="p">,</span> <span class="n">region_b</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">REGION_B_HANDLE_GENERATION</span><span class="p">,</span> <span class="n">region_b</span><span class="o">.</span><span class="n">generation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">RegisterOffset</span><span class="o">.</span><span class="n">INPUT_LENGTH_LOW</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">write_register</span><span class="p">(</span><span class="n">RegisterOffset</span><span class="o">.</span><span class="n">JOB_CONTROL</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">JobControlFlag</span><span class="o">.</span><span class="n">START</span><span class="p">))</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="s2">"sort job"</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">_wait_for_job_done</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">timeout_seconds</span><span class="o">=</span><span class="n">timeout_seconds</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">poll</span><span class="o">=</span><span class="n">_yielding</span><span class="p">(</span><span class="n">poll_yield_seconds</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">PipelineJobError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">last_error</span> <span class="ow">in</span> <span class="n">_FAULT_REASONS</span><span class="p">:</span>
+                <span class="n">refused</span> <span class="o">=</span> <span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">region_a</span><span class="p">,</span> <span class="n">region_b</span><span class="p">)[</span><span class="n">sort_result</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">read_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">RESULT</span><span class="p">))</span><span class="o">.</span><span class="n">refused_handle</span><span class="p">]</span>
+                <span class="k">raise</span> <span class="n">HandleFaultError</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">last_error</span><span class="p">,</span> <span class="n">handle_id</span><span class="o">=</span><span class="n">refused</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">generation</span><span class="o">=</span><span class="n">refused</span><span class="o">.</span><span class="n">generation</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+            <span class="k">raise</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">sort_result</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">read_register</span><span class="p">(</span><span class="n">SortRegisterOffset</span><span class="o">.</span><span class="n">RESULT</span><span class="p">))</span>
+        <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">read_register</span><span class="p">(</span><span class="n">RegisterOffset</span><span class="o">.</span><span class="n">RESULT_LENGTH_LOW</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">written</span> <span class="o">!=</span> <span class="n">length</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">PipelineJobError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> reported </span><span class="si">{</span><span class="n">written</span><span class="si">}</span><span class="s2"> bytes of sorted rows for a table of </span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">SortedTable</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">region_b</span> <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">in_region_b</span> <span class="k">else</span> <span class="n">region_a</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="n">written</span><span class="p">,</span> <span class="n">passes</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">passes</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="HandleTable._check_slot">

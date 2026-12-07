@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>test_handle_table &#8212; dau-driver v0.5.0</title>
+    <title>test_handle_table &#8212; dau-driver v0.6.0</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../_static/documentation_options.js?v=1dd76d02"></script>
+    <script src="../../_static/documentation_options.js?v=8fa8b3e9"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.5.0</span>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.6.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -64,7 +64,7 @@
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.5.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau-driver v0.6.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -564,6 +564,42 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused">test_a_resident_scan_whose_rows_run_past_memory_is_refused()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.SortTransport">SortTransport</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.BEAT_BYTES">SortTransport.BEAT_BYTES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.passes">SortTransport.passes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.memory_error">SortTransport.memory_error</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport._start">SortTransport._start()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table._sort_setup">_sort_setup()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows">test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on">test_a_refused_sort_job_names_the_handle_the_shell_stopped_on()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job">test_a_region_smaller_than_the_table_refuses_the_sort_job()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal">test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_needs_three_slots_and_a_row">test_a_sort_job_needs_three_slots_and_a_row()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid">test_a_sort_job_refuses_a_region_off_the_4_kib_grid()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -617,6 +653,9 @@ emits, not by a host-side check standing in for the device.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table.OverlappingHandleTransport" title="test_handle_table.OverlappingHandleTransport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OverlappingHandleTransport</span></code></a></p></td>
 <td><p>JOB_STATUS reports DONE only once the NEXT batch's H2C write has</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table.SortTransport" title="test_handle_table.SortTransport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SortTransport</span></code></a></p></td>
+<td><p>The sort top's job start: the table and the two regions resolved in</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -624,7 +663,7 @@ emits, not by a host-side check standing in for the device.</p>
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table._table" title="test_handle_table._table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_table</span></code></a>(tmp_path[, transport, capacity, tier_bytes])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table._table" title="test_handle_table._table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_table</span></code></a>(tmp_path[, transport, capacity, tier_bytes, align])</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table._run" title="test_handle_table._run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_run</span></code></a>(table, handle, **kwargs)</p></td>
@@ -708,6 +747,27 @@ emits, not by a host-side check standing in for the device.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused" title="test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_resident_scan_whose_rows_run_past_memory_is_refused</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table._sort_setup" title="test_handle_table._sort_setup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_sort_setup</span></code></a>(tmp_path, **transport_kwargs)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows" title="test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on" title="test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_refused_sort_job_names_the_handle_the_shell_stopped_on</span></code></a>(...) → None</p></td>
+<td><p>Any of the three can be the stale one, and the device says which: a</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job" title="test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_region_smaller_than_the_table_refuses_the_sort_job</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal" title="test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_handle_table.test_a_sort_job_needs_three_slots_and_a_row" title="test_handle_table.test_a_sort_job_needs_three_slots_and_a_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_sort_job_needs_three_slots_and_a_row</span></code></a>(tmp_path) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid" title="test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_sort_job_refuses_a_region_off_the_4_kib_grid</span></code></a>(...) → None</p></td>
+<td><p>The engine lays its bursts out from each base. A base on the 64-byte</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -787,7 +847,7 @@ a job that ran and produced nothing.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="test_handle_table._table">
-<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transport</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CAPACITY</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tier_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span> <span class="pre">&lt;&lt;</span> <span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_handle_table._table" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transport</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CAPACITY</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tier_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span> <span class="pre">&lt;&lt;</span> <span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_handle_table._table" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1015,6 +1075,75 @@ sleeps are counted, not just possible.</p>
 <span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_resident_scan_whose_rows_run_past_memory_is_refused</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="test_handle_table.SortTransport">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">SortTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">passes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_error</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_handle_table.SortTransport" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#test_handle_table.HandleTableTransport" title="test_handle_table.HandleTableTransport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HandleTableTransport</span></code></a></p>
+<p>The sort top’s job start: the table and the two regions resolved in
+turn, the step it stopped on left in SORT_RESULT, and the engine run
+only when all three answer.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="test_handle_table.SortTransport.BEAT_BYTES">
+<span class="sig-name descname"><span class="pre">BEAT_BYTES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></em><a class="headerlink" href="#test_handle_table.SortTransport.BEAT_BYTES" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="test_handle_table.SortTransport.passes">
+<span class="sig-name descname"><span class="pre">passes</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#test_handle_table.SortTransport.passes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="test_handle_table.SortTransport.memory_error">
+<span class="sig-name descname"><span class="pre">memory_error</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#test_handle_table.SortTransport.memory_error" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_handle_table.SortTransport._start">
+<span class="sig-name descname"><span class="pre">_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.SortTransport._start" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table._sort_setup">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">_sort_setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">transport_kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_handle_table._sort_setup" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">passes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">region</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_refused_sort_job_names_the_handle_the_shell_stopped_on</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stale</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on" title="Link to this definition">¶</a></dt>
+<dd><p>Any of the three can be the stale one, and the device says which: a
+host that only knew the code could not tell a table that was evicted
+from a region that was handed on.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_region_smaller_than_the_table_refuses_the_sort_job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_sort_job_needs_three_slots_and_a_row">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_sort_job_needs_three_slots_and_a_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_sort_job_needs_three_slots_and_a_row" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid">
+<span class="sig-prename descclassname"><span class="pre">test_handle_table.</span></span><span class="sig-name descname"><span class="pre">test_a_sort_job_refuses_a_region_off_the_4_kib_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid" title="Link to this definition">¶</a></dt>
+<dd><p>The engine lays its bursts out from each base. A base on the 64-byte
+DMA grid only would let one cross a 4 KiB boundary on the memory bus.</p>
+</dd></dl>
+
 </section>
 </section>
 
@@ -1200,6 +1329,42 @@ sleeps are counted, not just possible.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused">test_a_resident_scan_whose_rows_run_past_memory_is_refused()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.SortTransport">SortTransport</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.BEAT_BYTES">SortTransport.BEAT_BYTES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.passes">SortTransport.passes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport.memory_error">SortTransport.memory_error</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#test_handle_table.SortTransport._start">SortTransport._start()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table._sort_setup">_sort_setup()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows">test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on">test_a_refused_sort_job_names_the_handle_the_shell_stopped_on()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job">test_a_region_smaller_than_the_table_refuses_the_sort_job()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal">test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_needs_three_slots_and_a_row">test_a_sort_job_needs_three_slots_and_a_row()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid">test_a_sort_job_refuses_a_region_off_the_4_kib_grid()</a>
   </li>
 </ul>
 

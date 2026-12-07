@@ -165,6 +165,30 @@ not start the job (the reader never issues a beat), and you get a
 Call `table.free(handle)` when the region is released, so nothing resolves
 through the slot until it is installed again.
 
+## Sort a table that is already on the device
+
+A sort design sorts a resident table of 16-byte rows by their first field. The
+job reads the table and writes its passes to two regions in turn, so it names
+three installed handles. Grant each region the table's bytes rounded up to a
+64-byte beat, and start all three on 4 KiB boundaries (an allocator built with
+`align=4096`):
+
+```python
+table_handle = allocator.allocate(row_count * 16)
+regions = (allocator.allocate(region_bytes), allocator.allocate(region_bytes))
+for handle in (table_handle, *regions):
+    table.install(handle)
+allocator.stage(device, table_handle, rows)
+
+result = table.run_sort(table_handle, regions, row_count=row_count)
+sorted_rows = device.read_dma(device_address=allocator.resolve(result.region), byte_count=result.length)
+```
+
+The rows end in one of the two regions, depending on how many passes the table
+takes; `result.region` is the one, and `result.passes` the count. The table
+itself is left as it was. A handle the shell will not resolve raises
+`HandleFaultError` with that handle's id, and the job does not run.
+
 ## Spread batches across several devices
 
 ```python

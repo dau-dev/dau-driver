@@ -46,6 +46,7 @@ Classes
 
 .. autoapisummary::
 
+   dau_driver.handle_table.SortedTable
    dau_driver.handle_table.HandleTable
 
 
@@ -86,6 +87,24 @@ Module Contents
 
 
    .. py:attribute:: generation
+
+
+.. py:class:: SortedTable
+
+   A finished sort job: the region that holds the sorted rows, their
+   bytes, and the passes the job took over the table.
+
+
+   .. py:attribute:: region
+      :type:  dau_driver.storage.StorageHandle
+
+
+   .. py:attribute:: length
+      :type:  int
+
+
+   .. py:attribute:: passes
+      :type:  int
 
 
 .. py:class:: HandleTable(device: dau_driver.device.JobDevice, allocator: dau_driver.storage.StorageAllocator, *, capacity: int)
@@ -188,6 +207,26 @@ Module Contents
       past its grant) surfaces from the running job's poll, after that job
       has been allowed to finish: the grants are the caller's to free once
       this returns or raises, and a job still reading one must not be.
+
+
+
+   .. py:method:: run_sort(table: dau_driver.storage.StorageHandle, regions: tuple[dau_driver.storage.StorageHandle, dau_driver.storage.StorageHandle], *, row_count: int, timeout_seconds: float = 60.0, poll_yield_seconds: float | None = None) -> SortedTable
+
+      Sort the ``row_count`` 16-byte rows resident in ``table`` on a
+      sort design, ascending by their first field, and say where they are.
+
+      A sort job names three installed handles: the table, which it only
+      reads, and two ``regions`` its passes write in turn, each granted at
+      least the table's bytes rounded up to a beat. All three start on a
+      4 KiB boundary (allocate them from a ``StorageAllocator`` with
+      ``align=4096``): the engine's bursts are laid out from each base, and
+      one that crossed a 4 KiB boundary would break the memory bus's rules.
+      The rows end in one of the two regions; which one depends on the
+      passes the table takes, so the answer names it. Read them from that
+      region's grant.
+
+      Raises :class:`HandleFaultError` naming the handle the shell refused.
+      The job did not run: nothing was read and neither region was written.
 
 
 

@@ -35,6 +35,7 @@ Classes
 
    test_handle_table.HandleTableTransport
    test_handle_table.OverlappingHandleTransport
+   test_handle_table.SortTransport
 
 
 Functions
@@ -70,6 +71,13 @@ Functions
    test_handle_table.test_a_slot_freed_on_the_device_refuses_its_batch
    test_handle_table.test_a_yielding_poll_sleeps_between_status_reads_instead_of_spinning
    test_handle_table.test_a_resident_scan_whose_rows_run_past_memory_is_refused
+   test_handle_table._sort_setup
+   test_handle_table.test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows
+   test_handle_table.test_a_refused_sort_job_names_the_handle_the_shell_stopped_on
+   test_handle_table.test_a_region_smaller_than_the_table_refuses_the_sort_job
+   test_handle_table.test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal
+   test_handle_table.test_a_sort_job_needs_three_slots_and_a_row
+   test_handle_table.test_a_sort_job_refuses_a_region_off_the_4_kib_grid
 
 
 Module Contents
@@ -136,7 +144,7 @@ Module Contents
    .. py:method:: _start() -> None
 
 
-.. py:function:: _table(tmp_path, transport=None, *, capacity=CAPACITY, tier_bytes=1 << 20)
+.. py:function:: _table(tmp_path, transport=None, *, capacity=CAPACITY, tier_bytes=1 << 20, align=64)
 
 .. py:function:: _run(table, handle, **kwargs)
 
@@ -314,4 +322,55 @@ Module Contents
 
 
 .. py:function:: test_a_resident_scan_whose_rows_run_past_memory_is_refused(tmp_path) -> None
+
+.. py:class:: SortTransport(*, passes: int = 3, memory_error: bool = False)
+
+   Bases: :py:obj:`HandleTableTransport`
+
+
+   The sort top's job start: the table and the two regions resolved in
+   turn, the step it stopped on left in SORT_RESULT, and the engine run
+   only when all three answer.
+
+
+   .. py:attribute:: BEAT_BYTES
+      :value: 64
+
+
+
+   .. py:attribute:: passes
+      :value: 3
+
+
+
+   .. py:attribute:: memory_error
+      :value: False
+
+
+
+   .. py:method:: _start() -> None
+
+
+.. py:function:: _sort_setup(tmp_path, **transport_kwargs)
+
+.. py:function:: test_a_sort_job_names_three_handles_and_reports_the_region_with_the_rows(tmp_path, passes, region) -> None
+
+.. py:function:: test_a_refused_sort_job_names_the_handle_the_shell_stopped_on(tmp_path, stale) -> None
+
+   Any of the three can be the stale one, and the device says which: a
+   host that only knew the code could not tell a table that was evicted
+   from a region that was handed on.
+
+
+.. py:function:: test_a_region_smaller_than_the_table_refuses_the_sort_job(tmp_path) -> None
+
+.. py:function:: test_a_sort_job_that_faults_in_memory_is_a_job_error_not_a_refusal(tmp_path) -> None
+
+.. py:function:: test_a_sort_job_needs_three_slots_and_a_row(tmp_path) -> None
+
+.. py:function:: test_a_sort_job_refuses_a_region_off_the_4_kib_grid(tmp_path) -> None
+
+   The engine lays its bursts out from each base. A base on the 64-byte
+   DMA grid only would let one cross a 4 KiB boundary on the memory bus.
+
 
