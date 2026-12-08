@@ -158,3 +158,31 @@ def make_fake_device(tmp_path: Path) -> DauDevice:
         ),
         memory_bytes=1 << 32,
     )
+
+
+def test_a_write_longer_than_one_transfer_goes_out_as_consecutive_transfers(tmp_path: Path) -> None:
+    """10,000 bytes on a DMA that moves 4,096 at a time: three transfers,
+    each on the alignment grid and inside the limit, covering the span in
+    order."""
+    from dau_driver.testing import FakeTransport, default_int32_capabilities, fake_device
+
+    transport = FakeTransport()
+    device = fake_device(tmp_path, transport, capabilities=default_int32_capabilities(max_transfer_bytes=4096))
+    data = bytes(range(256)) * 40  # 10,240 bytes, a multiple of the 64-byte alignment
+
+    transfer = device.write_dma(device_address=0x1000, data=data)
+
+    assert [(address, len(chunk)) for address, chunk in transport.h2c_writes] == [(0x1000, 4096), (0x2000, 4096), (0x3000, 2048)]
+    assert b"".join(chunk for _address, chunk in transport.h2c_writes) == data
+    assert (transfer.device_address, transfer.byte_count) == (0x1000, len(data))
+
+
+def test_a_long_write_still_refuses_a_span_past_the_device_memory(tmp_path: Path) -> None:
+    from dau_driver.testing import FakeTransport, default_int32_capabilities, fake_device
+
+    transport = FakeTransport()
+    device = fake_device(tmp_path, transport, capabilities=default_int32_capabilities(max_transfer_bytes=4096), memory_bytes=8192)
+
+    with pytest.raises(TransferValidationError, match="ends past"):
+        device.write_dma(device_address=0, data=bytes(10240))
+    assert transport.h2c_writes == [], "nothing is written before the whole span is checked"
