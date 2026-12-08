@@ -20,6 +20,8 @@ Functions
    test_transfer.test_dma_short_read_error_includes_offset_expected_and_actual_bytes
    test_transfer.test_dma_short_write_error_includes_offset_expected_and_actual_bytes
    test_transfer.make_fake_device
+   test_transfer.test_a_write_longer_than_one_transfer_goes_out_as_consecutive_transfers
+   test_transfer.test_a_long_write_still_refuses_a_span_past_the_device_memory
 
 
 Module Contents
@@ -56,4 +58,13 @@ Module Contents
 .. py:function:: test_dma_short_write_error_includes_offset_expected_and_actual_bytes(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None
 
 .. py:function:: make_fake_device(tmp_path: pathlib.Path) -> dau_driver.DauDevice
+
+.. py:function:: test_a_write_longer_than_one_transfer_goes_out_as_consecutive_transfers(tmp_path: pathlib.Path) -> None
+
+   10,000 bytes on a DMA that moves 4,096 at a time: three transfers,
+   each on the alignment grid and inside the limit, covering the span in
+   order.
+
+
+.. py:function:: test_a_long_write_still_refuses_a_span_past_the_device_memory(tmp_path: pathlib.Path) -> None
 

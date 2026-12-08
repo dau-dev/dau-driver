@@ -330,6 +330,11 @@ Module Contents
 
    .. py:method:: write_dma(*, device_address: int, data: bytes | bytearray | memoryview) -> dau_driver.transfer.DmaTransfer
 
+      Write ``data`` at ``device_address``. A write longer than the DMA's
+      largest transfer goes out as consecutive transfers, each checked
+      before the first is sent; the returned transfer names the whole span.
+
+
 
 .. py:function:: read_u32(path: pathlib.Path, offset: dau_core.registers.RegisterOffset | int) -> int
 

@@ -1075,7 +1075,10 @@ stays open between accesses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_driver.device.DauDevice.write_dma">
 <span class="sig-name descname"><span class="pre">write_dma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_address</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytearray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">memoryview</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../transfer/index.html#dau_driver.transfer.DmaTransfer" title="dau_driver.transfer.DmaTransfer"><span class="pre">dau_driver.transfer.DmaTransfer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_driver/device.html#DauDevice.write_dma"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_driver.device.DauDevice.write_dma" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> at <code class="docutils literal notranslate"><span class="pre">device_address</span></code>. A write longer than the DMA’s
+largest transfer goes out as consecutive transfers, each checked
+before the first is sent; the returned transfer names the whole span.</p>
+</dd></dl>
 
 </dd></dl>
 
