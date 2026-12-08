@@ -253,9 +253,24 @@ class DauDevice:
         return self.resolved_transport.read_dma(transfer.device_address, transfer.byte_count)
 
     def write_dma(self, *, device_address: int, data: bytes | bytearray | memoryview) -> DmaTransfer:
-        transfer = self.prepare_transfer(DmaDirection.H2C, device_address=device_address, byte_count=len(data))
-        self.resolved_transport.write_dma(transfer.device_address, data)
-        return transfer
+        """Write ``data`` at ``device_address``. A write longer than the DMA's
+        largest transfer goes out as consecutive transfers, each checked
+        before the first is sent; the returned transfer names the whole span."""
+        dma = self.capabilities.dma
+        limit = dma.max_transfer_bytes - dma.max_transfer_bytes % dma.alignment_bytes
+        if len(data) <= limit:
+            transfer = self.prepare_transfer(DmaDirection.H2C, device_address=device_address, byte_count=len(data))
+            self.resolved_transport.write_dma(transfer.device_address, data)
+            return transfer
+        view = memoryview(data)
+        transfers = [
+            self.prepare_transfer(DmaDirection.H2C, device_address=device_address + offset, byte_count=min(limit, len(view) - offset))
+            for offset in range(0, len(view), limit)
+        ]
+        for transfer in transfers:
+            offset = transfer.device_address - device_address
+            self.resolved_transport.write_dma(transfer.device_address, view[offset : offset + transfer.byte_count])
+        return DmaTransfer(direction=DmaDirection.H2C, device_address=device_address, byte_count=len(view), channel_path=self.h2c_path)
 
 
 def read_u32(path: Path, offset: RegisterOffset | int) -> int:
