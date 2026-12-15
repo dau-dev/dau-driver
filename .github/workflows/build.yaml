@@ -68,6 +68,11 @@ jobs:
         run: make develop
         if: matrix.target == 'native'
 
+      - name: Install dau siblings from main
+        # pull requests and main test against the siblings' main; tags build against the released floors
+        run: python -m pip install "dau-core @ git+https://github.com/dau-dev/dau-core.git@main"
+        if: matrix.target == 'native' && !startsWith(github.ref, 'refs/tags/')
+
       - name: Lint
         run: make lint
         if: matrix.platform.name == 'ubuntu-24.04' && matrix.python.primary
