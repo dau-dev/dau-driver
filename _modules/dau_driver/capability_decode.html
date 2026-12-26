@@ -904,7 +904,7 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_driver/capability_decode/index.html#dau_driver.capability_decode.decode_platform_id">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">decode_platform_id</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The platform id as ASCII, or ``""`` when the word is not one. A board</span>
-<span class="sd">    that advertises no platform is unknown, not dpv1: substituting a default</span>
+<span class="sd">    that advertises no platform is unknown: substituting a default</span>
 <span class="sd">    here once reported a dead aperture (all-ones on every word) as a working</span>
 <span class="sd">    Artix, and the platform id selects the part, the pricing and the</span>
 <span class="sd">    constraints downstream."""</span>

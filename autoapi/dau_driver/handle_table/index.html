@@ -679,7 +679,7 @@ pre-validates here proves only that the host agrees with itself.</p>
 address replaced by a handle: arm once, then run the job <code class="docutils literal notranslate"><span class="pre">repeats</span></code>
 times over rows already on the device, uploading nothing.</p>
 <p><code class="docutils literal notranslate"><span class="pre">poll_yield_seconds</span></code> sleeps that long between JOB_STATUS polls
-instead of spinning. Measured on dpv1 (2026-09-27) it is the wrong
+instead of spinning. Measured on an Artix-7 board (2026-09-27) it is the wrong
 default for a Python caller: any sleep, <code class="docutils literal notranslate"><span class="pre">0</span></code> included, hands the
 GIL to another thread and the poll waits out a full switch interval
 per iteration, milliseconds on a job that runs for less; the

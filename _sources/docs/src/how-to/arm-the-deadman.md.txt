@@ -28,7 +28,7 @@ The plans this package's smoke command is injected into cover the two common
 cases:
 
 ```bash
-dau-cfg task=tasks/hardware/hardware-plan plan=plans/dpv1-validate-bitstream \
+dau-cfg task=tasks/hardware/hardware-plan plan=plans/dau-validate-bitstream \
   platform=platforms/<vendor>/<board> \
   model.work_root=/srv/vivado-shell model.bitstream=artifacts/candidate.bit \
   plan.dau_core_root=/srv/checkouts/dau-core \

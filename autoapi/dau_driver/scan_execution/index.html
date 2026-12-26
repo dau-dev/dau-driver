@@ -517,7 +517,7 @@ any static configuration are written before the run, and <code class="docutils l
 reads each job’s results (lane registers + output regions, which are
 disjoint from input staging, so collection also overlaps the next DMA).</p>
 <p>Overlap caveat: H2C writes and the job’s burst reads share one DDR
-controller on dpv1, so the measured win is bounded by DDR bandwidth
+controller on the measured board, so the win is bounded by DDR bandwidth
 headroom — the silicon A/B decides the batch split, not this module.</p>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>

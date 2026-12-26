@@ -460,7 +460,7 @@ take the host lock, read the board’s access facts from its platform
 definition, and support a dry run. A bare script does none of that.</p>
 <p>The plans this package’s smoke command is injected into cover the two common
 cases:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dau-cfg<span class="w"> </span><span class="nv">task</span><span class="o">=</span>tasks/hardware/hardware-plan<span class="w"> </span><span class="nv">plan</span><span class="o">=</span>plans/dpv1-validate-bitstream<span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dau-cfg<span class="w"> </span><span class="nv">task</span><span class="o">=</span>tasks/hardware/hardware-plan<span class="w"> </span><span class="nv">plan</span><span class="o">=</span>plans/dau-validate-bitstream<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="nv">platform</span><span class="o">=</span>platforms/&lt;vendor&gt;/&lt;board&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>model.work_root<span class="o">=</span>/srv/vivado-shell<span class="w"> </span>model.bitstream<span class="o">=</span>artifacts/candidate.bit<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>plan.dau_core_root<span class="o">=</span>/srv/checkouts/dau-core<span class="w"> </span><span class="se">\</span>

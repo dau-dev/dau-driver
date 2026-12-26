@@ -127,7 +127,7 @@ Module Contents
 
 
 .. py:data:: _PLATFORM
-   :value: 'dpv1'
+   :value: 'probe-a'
 
 
 .. py:function:: _stamped(build_id: int) -> dau_core.registers.RegisterBlockSnapshot
@@ -169,7 +169,7 @@ Module Contents
 
 .. py:function:: test_the_same_spec_built_for_another_board_is_a_mismatch() -> None
 
-   A dpv2 image of the manifest's spec is not the dpv1 image the
+   Another board's image of the manifest's spec is not the image the
    manifest describes.
 
 
