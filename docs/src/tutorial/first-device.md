@@ -32,7 +32,7 @@ print("platform:", device.capabilities.platform_id)
 ```text
 name:     xdma0
 backend:  linux-xdma
-platform: DPV1
+platform: PRB1
 ```
 
 The paths passed to `fake_device` are never opened; the transport intercepts

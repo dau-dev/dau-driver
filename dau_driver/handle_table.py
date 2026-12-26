@@ -196,7 +196,7 @@ class HandleTable:
         times over rows already on the device, uploading nothing.
 
         ``poll_yield_seconds`` sleeps that long between JOB_STATUS polls
-        instead of spinning. Measured on dpv1 (2026-09-27) it is the wrong
+        instead of spinning. Measured on an Artix-7 board (2026-09-27) it is the wrong
         default for a Python caller: any sleep, ``0`` included, hands the
         GIL to another thread and the poll waits out a full switch interval
         per iteration, milliseconds on a job that runs for less; the

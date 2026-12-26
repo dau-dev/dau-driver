@@ -9,7 +9,7 @@ reads each job's results (lane registers + output regions, which are
 disjoint from input staging, so collection also overlaps the next DMA).
 
 Overlap caveat: H2C writes and the job's burst reads share one DDR
-controller on dpv1, so the measured win is bounded by DDR bandwidth
+controller on the measured board, so the win is bounded by DDR bandwidth
 headroom — the silicon A/B decides the batch split, not this module.
 """
 
