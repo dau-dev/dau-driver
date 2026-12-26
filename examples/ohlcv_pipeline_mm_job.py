@@ -1,6 +1,6 @@
 """On-FPGA OHLCV bars through the composed-pipeline MM job shell.
 
-Requires the dau_mm_ohlcv_job bitstream (proven dpv1 MM XDMA personality;
+Requires the dau_mm_ohlcv_job bitstream (the MM XDMA personality;
 keyed-pair staging at the stream-job contract addresses; identity + job +
 pipeline registers at window 0x1000). Flow per batch: pack (time, price)
 rows -> H2C to 0x0 -> write pipeline config + INPUT_LENGTH -> JOB_CONTROL

@@ -4,7 +4,7 @@ A programming ladder that only checks the endpoint reappeared cannot tell a
 successful reprogram from a failed one. The FPGA falls back to its
 flash-resident design when a volatile program does not take, so the endpoint
 comes back either way, with the same vendor and device id, at the same
-address. On 2026-08-06 a dpv1 SRAM program failed silently for exactly this
+address. On 2026-08-06 an SRAM program failed silently for exactly this
 reason: the programmer exited zero without writing, the plan saw an
 endpoint, disarmed its deadman, and reported success while the board kept
 running the previous design.

@@ -75,9 +75,9 @@ def test_every_mismatch_is_reported_not_just_the_first() -> None:
 
 
 def test_contract_is_read_from_a_manifest_as_the_typed_model(tmp_path: Path) -> None:
-    contract, spec_hash, platform = contract_from_manifest_path(_manifest(tmp_path, spec_hash="5:abc", platform="dpv1"))
+    contract, spec_hash, platform = contract_from_manifest_path(_manifest(tmp_path, spec_hash="5:abc", platform="probe-a"))
     assert contract == _CONTRACT
-    assert (spec_hash, platform) == ("5:abc", "dpv1")
+    assert (spec_hash, platform) == ("5:abc", "probe-a")
 
 
 def test_the_words_compared_are_the_contract_lanes_not_its_summary_fields(tmp_path: Path) -> None:
@@ -161,7 +161,7 @@ def test_an_endpoint_that_did_not_re_enumerate_refuses(tmp_path) -> None:
 
 
 _SPEC_HASH = "5:cbbe0c39ca6857cf1854804711d7abac7c301b620d4a478185ca0686dedd5575"
-_PLATFORM = "dpv1"
+_PLATFORM = "probe-a"
 
 
 def _stamped(build_id: int) -> RegisterBlockSnapshot:
@@ -232,14 +232,14 @@ def test_a_manifest_without_a_spec_hash_does_not_fail_the_exact_check() -> None:
 
 
 def test_the_same_spec_built_for_another_board_is_a_mismatch() -> None:
-    """A dpv2 image of the manifest's spec is not the dpv1 image the
+    """Another board's image of the manifest's spec is not the image the
     manifest describes."""
     from dau_core.composition import build_id
 
     from dau_driver.verify_advertisement import build_id_mismatch
 
-    mismatch = build_id_mismatch(_stamped(build_id(_SPEC_HASH, "dpv2")), _SPEC_HASH, "dpv1")
-    assert mismatch is not None and "on dpv1" in mismatch
+    mismatch = build_id_mismatch(_stamped(build_id(_SPEC_HASH, "probe-b")), _SPEC_HASH, "probe-a")
+    assert mismatch is not None and "on probe-a" in mismatch
 
 
 def test_a_manifest_without_a_platform_does_not_fail_the_exact_check() -> None:

@@ -44,7 +44,7 @@ def test_snapshot_reader_normalizes_undecoded_capability_words() -> None:
     image_0_2 = {
         RegisterOffset.REGISTER_MAP_VERSION: 0x2,
         RegisterOffset.STREAM_PROTOCOL_VERSION: 0x1,
-        RegisterOffset.PLATFORM_ID: int.from_bytes(b"DPV1", "little"),
+        RegisterOffset.PLATFORM_ID: int.from_bytes(b"PRB1", "little"),
         RegisterOffset.OPERATOR_BITMAP: 0x1E,
     }
     image_0_2[RegisterOffset.LANE_COUNT] = 4

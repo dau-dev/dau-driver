@@ -70,7 +70,7 @@ def find_register_window(read_u32: Callable[[int, int], int], bar_indices: Seque
 
 def decode_platform_id(value: int) -> str:
     """The platform id as ASCII, or ``""`` when the word is not one. A board
-    that advertises no platform is unknown, not dpv1: substituting a default
+    that advertises no platform is unknown: substituting a default
     here once reported a dead aperture (all-ones on every word) as a working
     Artix, and the platform id selects the part, the pricing and the
     constraints downstream."""

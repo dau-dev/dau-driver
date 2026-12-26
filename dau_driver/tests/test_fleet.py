@@ -144,11 +144,11 @@ def test_fleet_failure_includes_global_batch_and_device(tmp_path):
 
 
 def test_weights_pre_bias_batch_assignment(tmp_path):
-    dpv1 = _device(tmp_path, "dpv1", TimedTransport(0.002))
-    dpv2 = _device(tmp_path, "dpv2", TimedTransport(0.002))
+    slow = _device(tmp_path, "probe-a", TimedTransport(0.002))
+    fast = _device(tmp_path, "probe-b", TimedTransport(0.002))
 
     results = run_scan_batches_fleet(
-        [dpv1, dpv2],
+        [slow, fast],
         _batches(12),
         per_key_state=False,
         input_regions=REGIONS,
@@ -157,7 +157,7 @@ def test_weights_pre_bias_batch_assignment(tmp_path):
         weights=[1, 2],
     )
 
-    assert sum(result.device is dpv2 for result in results) > sum(result.device is dpv1 for result in results)
+    assert sum(result.device is fast for result in results) > sum(result.device is slow for result in results)
 
 
 def test_fleet_defines_empty_inputs(tmp_path):

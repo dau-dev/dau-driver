@@ -85,7 +85,7 @@ def test_discover_devices_reports_one_matching_fake_device(tmp_path: Path, monke
     assert device.user_path == tmp_path / "xdma0_user"
     assert device.h2c_path == tmp_path / "xdma0_h2c_0"
     assert device.c2h_path == tmp_path / "xdma0_c2h_0"
-    assert device.capabilities.platform_id == "DPV1"
+    assert device.capabilities.platform_id == "PRB1"
     assert device.capabilities.pci_vendor_id == 0x10EE
     assert device.capabilities.pci_device_id == 0x7011
     assert device.capabilities.register_map_version == CURRENT_REGISTER_MAP_VERSION
@@ -164,7 +164,7 @@ def test_identify_device_supports_register_window_offset(tmp_path: Path) -> None
 
     assert device.register_window_offset == 0x1000
     assert device.read_register(RegisterOffset.MAGIC) == DAU_MAGIC_WORD
-    assert device.capabilities.platform_id == "DPV1"
+    assert device.capabilities.platform_id == "PRB1"
 
 
 @pytest.mark.posix_only
@@ -213,7 +213,7 @@ def test_identify_device_reports_unadvertised_metadata_honestly(tmp_path: Path) 
 
     assert device.register_window_offset == 0x1000
     # the platform word is all-ones, so the device identifies as NOTHING.
-    # This asserted "DPV1" -- in a test named for reporting unadvertised
+    # This asserted a board id -- in a test named for reporting unadvertised
     # metadata honestly -- which is how a dead aperture came to be reported
     # as a working Artix.
     assert device.capabilities.platform_id == ""
@@ -278,7 +278,7 @@ def test_device_decodes_status_and_counters_from_register_block(tmp_path: Path) 
 def test_device_reads_register_block_snapshot_from_dau_core_contract(tmp_path: Path) -> None:
     write_fake_xdma_device(
         tmp_path,
-        platform_id="DPV1",
+        platform_id="PRB1",
         status=0b0011,
         last_error=0x24,
         h2c_bytes=0x1000_0040,
@@ -290,7 +290,7 @@ def test_device_reads_register_block_snapshot_from_dau_core_contract(tmp_path: P
     device = discover_devices(tmp_path, memory_bytes=None)[0]
 
     assert device.read_register_block_snapshot() == RegisterBlockSnapshot(
-        platform_id="DPV1",
+        platform_id="PRB1",
         register_map_version=CURRENT_REGISTER_MAP_VERSION,
         stream_protocol_version=StreamProtocolVersion(0, 1),
         status=0b0011,
@@ -432,7 +432,7 @@ def write_fake_xdma_device(
     *,
     index: int = 0,
     magic: int = DAU_MAGIC_WORD,
-    platform_id: str = "DPV1",
+    platform_id: str = "PRB1",
     register_map_version: RegisterMapVersion | None = None,
     stream_protocol_version: StreamProtocolVersion | None = None,
     operator_bitmap: int = 1 << OperationCode.AVERAGE,
